@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" />
+  <title>QuickFit — Resume Tailor</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #242838;
+      --border: #2d3148;
+      --accent: #6c63ff;
+      --accent-light: #9b94ff;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent-light);
+    }
+
+    .logo span {
+      color: var(--text);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .api-status {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .api-status.ok {
+      background: rgba(34, 197, 94, .15);
+      color: var(--green);
+    }
+
+    .api-status.bad {
+      background: rgba(239, 68, 68, .15);
+      color: var(--red);
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 7px;
+      border-radius: 7px;
+      color: var(--text-dim);
+      transition: background .15s, color .15s;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    /* ── Tab Nav ─────────────────────────── */
+    .tab-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      position: sticky;
+      top: 51px;
+      z-index: 199;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 4px 10px;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .02em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: color .15s, border-color .15s;
+    }
+
+    .tab-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .tab-btn.active {
+      color: var(--accent-light);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── Main ────────────────────────────── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .panel {
+      display: none;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ── Buttons ──────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, background .15s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      opacity: .75;
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-light);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent-light);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* ── Cards ────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Section head ────────────────────── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* ── Resume cards ─────────────────────── */
+    .resume-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color .15s, background .15s;
+    }
+
+    .resume-card:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .rc-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rc-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rc-meta {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .rc-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ── Forms ────────────────────────────── */
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      appearance: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    /* ── Upload zone ──────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      margin-bottom: 14px;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(108, 99, 255, .05);
+    }
+
+    .upload-zone-icon {
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+
+    .upload-zone-text {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .upload-zone-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* ── Modals ───────────────────────────── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .72);
+      z-index: 500;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    @media (min-width: 600px) {
+      .overlay {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 22px 18px 32px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 600px) {
+      .modal {
+        border-radius: 16px;
+        max-width: 480px;
+        margin: auto;
+        padding-bottom: 22px;
+      }
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    /* ── Empty state ──────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 52px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-icon {
+      font-size: 44px;
+      margin-bottom: 12px;
+    }
+
+    .empty-text {
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    /* ── Match tab ────────────────────────── */
+    .jd-textarea {
+      min-height: 160px;
+    }
+
+    /* Loading */
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Error */
+    .error-box {
+      background: rgba(239, 68, 68, .1);
+      border: 1px solid rgba(239, 68, 68, .3);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 16px;
+    }
+
+    /* Match cards */
+    .match-results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .match-results-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 10px;
+      transition: border-color .15s;
+    }
+
+    .match-card:hover {
+      border-color: var(--accent);
+    }
+
+    .match-card.best-card {
+      border-color: rgba(34, 197, 94, .5);
+    }
+
+    .match-card.warn-card {
+      border-color: rgba(245, 158, 11, .4);
+    }
+
+    .match-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .match-card-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .score-num {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .score-num.hi {
+      color: var(--green);
+    }
+
+    .score-num.md {
+      color: var(--yellow);
+    }
+
+    .score-num.lo {
+      color: var(--red);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .7s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .progress-fill.hi {
+      background: var(--green);
+    }
+
+    .progress-fill.md {
+      background: var(--yellow);
+    }
+
+    .progress-fill.lo {
+      background: var(--red);
+    }
+
+    .match-stats {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .stat-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    .stat-dot.g {
+      background: var(--green);
+    }
+
+    .stat-dot.y {
+      background: var(--yellow);
+    }
+
+    .stat-dot.r {
+      background: var(--red);
+    }
+
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(34, 197, 94, .14);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .warn-banner {
+      background: rgba(245, 158, 11, .1);
+      border: 1px solid rgba(245, 158, 11, .3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--yellow);
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .open-diff-btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    /* ── Editor tab ───────────────────────── */
+    .editor-select-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .editor-select-row select {
+      flex: 1;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .editor-wrap {
+      height: 360px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .editor-wrap {
+        height: 520px;
+      }
+    }
+
+    .editor-placeholder {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    /* ── Diff panel ───────────────────────── */
+    .diff-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .diff-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .diff-bucket {
+      margin-bottom: 14px;
+    }
+
+    .diff-bucket:last-child {
+      margin-bottom: 0;
+    }
+
+    .diff-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .diff-label.g {
+      color: var(--green);
+    }
+
+    .diff-label.y {
+      color: var(--yellow);
+    }
+
+    .diff-label.r {
+      color: var(--red);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .chip.g {
+      background: rgba(34, 197, 94, .13);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, .22);
+    }
+
+    .chip.r {
+      background: rgba(239, 68, 68, .13);
+      color: var(--red);
+      border: 1px solid rgba(239, 68, 68, .22);
+    }
+
+    .close-item {
+      background: var(--surface2);
+      border: 1px solid rgba(245, 158, 11, .25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+
+    .close-item-terms {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .close-jd {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--yellow);
+    }
+
+    .close-arr {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .close-res {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .close-sugg {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .close-sugg-label {
+      color: var(--accent-light);
+      font-weight: 600;
+    }
+
+    .diff-hint {
+      font-size: 13px;
+      color: var(--text-dim);
+      padding: 10px 0;
+    }
+
+    /* ── Toast ────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ Header ══════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="logo">Quick<span>Fit</span></div>
+    <div class="header-right">
+      <span class="api-status bad" id="api-status-badge">No API Key</span>
+      <button class="icon-btn" id="settings-btn" title="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ Tab Nav ═════════════════════════════════════════════════ -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" id="tab-vault" onclick="switchTab('vault')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+      </svg>
+      Vault
+    </button>
+    <button class="tab-btn" id="tab-match" onclick="switchTab('match')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      Match
+    </button>
+    <button class="tab-btn" id="tab-editor" onclick="switchTab('editor')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+      Editor
+    </button>
+  </nav>
+
+  <!-- ══ Main ════════════════════════════════════════════════════ -->
+  <main class="main">
+
+    <!-- VAULT -->
+    <div id="panel-vault" class="panel active">
+      <div class="section-head">
+        <h1 class="section-title">Resume Vault</h1>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" id="vault-upload-btn">Upload</button>
+          <button class="btn btn-primary btn-sm" id="vault-new-btn">+ New</button>
+        </div>
+      </div>
+      <div id="resume-list"></div>
+    </div>
+
+    <!-- MATCH -->
+    <div id="panel-match" class="panel">
+      <h1 class="section-title" style="margin-bottom:14px">JD Match</h1>
+      <div class="card">
+        <div class="form-row">
+          <label>Job Description</label>
+          <textarea id="jd-input" class="jd-textarea" placeholder="Paste the full job description here…"></textarea>
+        </div>
+        <button class="btn btn-primary" id="analyze-btn" style="width:100%;justify-content:center">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          Analyze with GPT-4o-mini
+        </button>
+      </div>
+      <div id="match-results"></div>
+    </div>
+
+    <!-- EDITOR -->
+    <div id="panel-editor" class="panel">
+      <h1 class="section-title" style="margin-bottom:14px">Editor</h1>
+      <div class="editor-select-row">
+        <select id="editor-select">
+          <option value="">— Select a resume —</option>
+        </select>
+      </div>
+      <div id="editor-area">
+        <div class="editor-placeholder">Select a resume above to start editing</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ MODALS ══════════════════════════════════════════════════ -->
+
+  <!-- Settings -->
+  <div id="modal-settings" class="overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Settings</div>
+      <div class="form-row">
+        <label>OpenAI API Key</label>
+        <input type="password" id="settings-key-input" placeholder="sk-…" autocomplete="off" />
+        <div class="input-hint">Stored only in your browser's localStorage. Only sent to OpenAI's API.</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="settings-cancel">Cancel</button>
+        <button class="btn btn-primary" id="settings-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Resume -->
+  <div id="modal-new" class="overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title">New Resume</div>
+      <div class="form-row">
+        <label>Name</label>
+        <input type="text" id="new-name" placeholder="e.g. Google SWE v2" maxlength="60" />
+      </div>
+      <div class="form-row">
+        <label>Content (LaTeX or plain text)</label>
+        <textarea id="new-content" style="min-height:180px" placeholder="Paste resume content…"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="new-cancel">Cancel</button>
+        <button class="btn btn-primary" id="new-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload -->
+  <div id="modal-upload" class="overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Upload Resume</div>
+      <div class="upload-zone" id="upload-drop">
+        <div class="upload-zone-icon">📄</div>
+        <div class="upload-zone-text">Click or drag &amp; drop</div>
+        <div class="upload-zone-sub">.tex or .txt files</div>
+      </div>
+      <input type="file" id="file-input" accept=".tex,.txt" style="display:none" />
+      <div class="form-row">
+        <label>Resume Name</label>
+        <input type="text" id="upload-name" placeholder="e.g. AI Startup v2" maxlength="60" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="upload-cancel">Cancel</button>
+        <button class="btn btn-primary" id="upload-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename -->
+  <div id="modal-rename" class="overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Rename Resume</div>
+      <div class="form-row">
+        <label>New Name</label>
+        <input type="text" id="rename-input" maxlength="60" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="rename-cancel">Cancel</button>
+        <button class="btn btn-primary" id="rename-save">Rename</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ══ Scripts ══════════════════════════════════════════════════ -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs/loader.js"></script>
+  <script>
+    'use strict';
+
+    // ─────────────────────────────────────────────────────────────
+    // SEED DATA
+    // ─────────────────────────────────────────────────────────────
+    const SEED_RESUMES = {
+      'AI Startup': `Muhammad Raham Saleem
+(224) 600-9700 | rahumburni11@gmail.com | linkedin.com/in/muhammadrs1 | github.com/muhammad-raham-saleem
+
+EDUCATION
+Iowa State University | Ames, IA
+B.S. Software Engineering, Minor in Data Science & CS | Major GPA: 3.4 | Dean's List | Aug 2022 - May 2026
+
+EXPERIENCE
+J.B. Hunt Transport Services | Lowell, AR
+Software Engineer Intern | May 2025 - Aug 2025
+- Eliminated 500+ lines of duplicated code by building a reusable TypeScript + React component library serving a platform with 35,000+ daily active users, accelerating feature delivery across multiple teams.
+- Designed strongly typed data models and shared interfaces adopted across 3 engineering teams, reducing integration bugs and improving cross-team collaboration.
+- Increased test coverage by 30% through comprehensive unit and integration tests, preventing regressions in a high-traffic production environment.
+
+Iowa State University | Ames, IA
+Teaching Assistant, Introduction to Software Testing | Sep 2024 - May 2026
+- Evaluated assignments for 30+ students each semester on test case design, debugging strategy, and software verification best practices.
+- Collaborated with course instructor on grading consistency and curriculum feedback.
+
+AI Voice Agent Platform | Chicago, IL (Remote)
+Founder & Independent Developer | 2025 - Present
+- Built and shipped a production voice agent handling 100+ inbound calls for a paying client, integrating Twilio, OpenAI Whisper, GPT-4o, ElevenLabs, and FastAPI on AWS EC2.
+- Implemented agentic pipeline with intent classification, FAQ retrieval, Google Calendar booking, and live call transfers, cutting client manual call handling to near zero.
+
+PROJECTS
+AI Billing Anomaly Detection Platform (Capstone) | 2025 - 2026
+FastAPI, Next.js, React, TypeScript, LangChain, Pinecone, OpenAI, AWS
+- Led ML integration and backend architecture for a 5-person team building a cloud-hosted anomaly detection platform, processing up to 5,000 customer records per batch on AWS EC2 + RDS + S3.
+- Built hybrid detection engine combining rule-based logic with a RAG layer using GPT-4o-mini, LangChain, and Pinecone to surface plain-English findings and recommended actions.
+- Engineered async FastAPI backend supporting JSON, batch JSON, and CSV ingestion with cost-optimized OpenAI usage.
+
+RAG-Based AI Customer Support Agent | 2025
+Python, LangChain, FAISS, OpenAI, Whisper, Streamlit
+- Built RAG pipeline with OpenAI embeddings into a 1,536-dim FAISS vector store, achieving sub-6-second latency across 5 document categories with conversational memory and source attribution.
+- Integrated Whisper for voice-based query input alongside text, deployed on Streamlit with full session memory.
+
+Sign Language Detection System | 2024
+Python, TensorFlow, Keras, OpenCV
+- Trained 5-layer CNN on 27,000+ images achieving 99% accuracy, outperforming KNN and logistic regression baselines by 15% through hyperparameter tuning and data augmentation.
+
+TECHNICAL SKILLS
+Languages: Python, TypeScript, JavaScript, Java, C/C++, SQL, HTML/CSS, R
+AI/ML: OpenAI GPT-4o, Whisper, LangChain, FAISS, Pinecone, TensorFlow, Keras, ElevenLabs, Prompt Engineering
+Frameworks: FastAPI, Next.js, React, Node.js, Angular, Flask, JUnit, Streamlit, Pandas, Tailwind
+Infrastructure: AWS (EC2, S3, RDS), Twilio, Docker, Git, GCP, Postgres, Azure DevOps, Agile/Scrum`,
+
+      'Enterprise': `Muhammad Raham Saleem
+(224) 600-9700 | rahumburni11@gmail.com | linkedin.com/in/muhammadrs1 | github.com/muhammad-raham-saleem
+
+EDUCATION
+Iowa State University | Ames, IA
+B.S. Software Engineering, Minor: Data Science & CS | GPA: 3.3 (Major) | Dean's List | Aug 2022 - May 2026
+Relevant: Data Structures, Algorithms, Cloud Computing, AI, Software Testing
+
+EXPERIENCE
+J.B. Hunt Transport Services | Lowell, AR
+Software Engineer Intern | May 2025 - Aug 2025
+- Eliminated 500+ lines of duplicated code by building a reusable TypeScript + React component library, accelerating feature delivery across a platform with 35,000+ daily active users.
+- Designed strongly typed data models and shared interfaces adopted cross-team, reducing integration bugs and improving collaboration across 3 engineering teams.
+- Increased test coverage by 30% through comprehensive unit and integration tests, preventing regressions in production and raising team-wide code quality standards.
+
+Iowa State University | Ames, IA
+Teaching Assistant, Intro to Software Testing | Sep 2024 - May 2026
+- Evaluated assignments for 30+ students per semester on test case design, debugging strategy, and software verification, reinforcing QA methodology across the course.
+- Collaborated directly with course instructor on grading consistency and curriculum feedback.
+
+PROJECTS
+AI Billing Anomaly Detection Platform (Capstone) | 2025 - 2026
+FastAPI, Next.js, LangChain, Pinecone, OpenAI, AWS
+- Led ML integration and backend architecture for a 5-person team building a cloud-hosted anomaly detection platform for telecom billing, processing up to 5,000 customer records per batch on AWS EC2 + RDS + S3.
+- Built a hybrid detection engine combining rule-based logic (non-pay, chargebacks, churn scoring) with a RAG layer using GPT-4o-mini, LangChain, and Pinecone to surface plain-English findings and recommended actions.
+- Engineered async FastAPI backend with JSON, batch JSON, and CSV ingestion; reduced OpenAI API costs by gating RAG calls behind rule-based pre-filtering.
+
+AI Voice Agent Platform | 2024 - Present
+FastAPI, Twilio, OpenAI GPT-4o, Whisper, ElevenLabs, AWS EC2
+- Built and deployed a full-stack voice agent currently handling 100+ inbound calls for a paying client, integrating Twilio for telephony, Whisper for real-time STT, GPT-4o for reasoning, and ElevenLabs for TTS.
+- Implemented agentic tool-calling pipeline: intent classification, FAQ retrieval, Google Calendar appointment booking, and live call transfer, reducing client manual call handling to near-zero.
+
+RAG-Based AI Customer Support Agent | 2024
+Python, LangChain, FAISS, OpenAI, Whisper, Streamlit
+- Built a RAG pipeline ingesting company docs into a 1,536-dim FAISS vector store with OpenAI embeddings, achieving sub-6-second latency across 5 document categories with conversational memory and source attribution.
+- Integrated Whisper for voice-based query input alongside text, deployed on Streamlit with full conversational memory.
+
+Sign Language Detection System | 2024
+Python, TensorFlow, Keras, OpenCV
+- Trained a 5-layer CNN on 27,000+ images achieving 99% accuracy; outperformed KNN and logistic regression baselines by 15% through hyperparameter tuning and data augmentation.
+
+TECHNICAL SKILLS
+Languages: Python, TypeScript, JavaScript, Java, C/C++, SQL, HTML/CSS, R
+AI/ML: OpenAI GPT-4o, Whisper, LangChain, FAISS, Pinecone, TensorFlow, Keras, ElevenLabs, Prompt Engineering
+Frameworks: FastAPI, Next.js, React, Node.js, Angular, Flask, JUnit, Streamlit, Pandas, Tailwind
+Infrastructure: AWS (EC2, S3, RDS), GCP, Azure DevOps, Postgres, Twilio, Docker, Git, GitLab, Figma, Agile/Scrum`
+    };
+
+    // ─────────────────────────────────────────────────────────────
+    // STORAGE
+    // ─────────────────────────────────────────────────────────────
+    const VAULT_KEY = 'quickfit_v2_resumes';
+    const INIT_KEY = 'quickfit_v2_initialized';
+    const APIKEY_KEY = 'openai_api_key';
+
+    function loadVault() {
+      try { return JSON.parse(localStorage.getItem(VAULT_KEY) || '{}'); }
+      catch { return {}; }
+    }
+    function saveVault(v) { localStorage.setItem(VAULT_KEY, JSON.stringify(v)); }
+    function getApiKey() { return localStorage.getItem(APIKEY_KEY) || ''; }
+    function setApiKey(k) { localStorage.setItem(APIKEY_KEY, k.trim()); updateApiStatusBadge(); }
+
+    function seedIfNeeded() {
+      // API key entered by user via Settings
+      if (localStorage.getItem(INIT_KEY)) return;
+      const now = new Date().toISOString();
+      const vault = {};
+      Object.entries(SEED_RESUMES).forEach(([name, content]) => {
+        vault[name] = { name, content, type: 'text', createdAt: now };
+      });
+      saveVault(vault);
+      localStorage.setItem(INIT_KEY, '1');
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // STATE
+    // ─────────────────────────────────────────────────────────────
+    const state = {
+      activeTab: 'vault',
+      editorResume: null,
+      matchResults: null,
+    };
+
+    // ─────────────────────────────────────────────────────────────
+    // OPENAI API
+    // ─────────────────────────────────────────────────────────────
+    const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
+
+    function buildPrompt(jdText, resumes) {
+      const blocks = resumes.map((r, i) =>
+        `RESUME ${i + 1}: "${r.name}"\n${'='.repeat(40)}\n${r.content}\n${'='.repeat(40)}`
+      ).join('\n\n');
+
+      return `You are an expert technical recruiter. Analyze how well each resume matches the job description.
+
+JOB DESCRIPTION:
+${'='.repeat(40)}
+${jdText}
+${'='.repeat(40)}
+
+${blocks}
+
+Return a JSON array with exactly ${resumes.length} object(s), one per resume in the same order.
+Each object must follow this exact schema:
+{
+  "name": "<exact resume name as provided>",
+  "score": <integer 0-100>,
+  "matched": ["<keyword or skill present in both JD and resume>"],
+  "close": [
+    {
+      "jd_term": "<term from JD>",
+      "resume_term": "<what the resume currently says>",
+      "suggestion": "<specific one-line rewrite suggestion>"
+    }
+  ],
+  "missing": ["<important JD requirement not found in this resume>"]
+}
+
+Scoring: 90+ near-perfect, 70-89 strong, 50-69 moderate, <50 poor.
+matched: exact or functionally identical terms found in both.
+close: semantically related but differently worded — give a concrete suggestion.
+missing: specific skills, tools, or requirements from the JD absent in this resume.
+Focus on technical keywords, tools, frameworks, methodologies.
+Return ONLY the JSON array, no markdown fences, no explanation.`;
+    }
+
+    async function callOpenAI(prompt) {
+      const key = getApiKey();
+      if (!key) throw new Error('No API key. Open Settings (gear icon) to add your OpenAI API key.');
+
+      const resp = await fetch(OPENAI_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${key}`,
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: 'You are an expert technical recruiter. Respond with valid JSON only.' },
+            { role: 'user', content: prompt },
+          ],
+        }),
+      });
+
+      if (!resp.ok) {
+        let msg = `API error ${resp.status}`;
+        try { const e = await resp.json(); msg = e.error?.message || msg; } catch { }
+        throw new Error(msg);
+      }
+
+      const data = await resp.json();
+      const rawText = data.choices?.[0]?.message?.content || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+      // Response is a JSON object with a top-level array key, or a bare array
+      const parsed = JSON.parse(cleaned);
+      return Array.isArray(parsed) ? parsed : (parsed.resumes || parsed.results || Object.values(parsed)[0]);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // TABS
+    // ─────────────────────────────────────────────────────────────
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('panel-' + tab).classList.add('active');
+      if (tab === 'vault') renderVault();
+      if (tab === 'editor') refreshEditorSelect();
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // API STATUS BADGE
+    // ─────────────────────────────────────────────────────────────
+    function updateApiStatusBadge() {
+      const badge = document.getElementById('api-status-badge');
+      if (getApiKey()) {
+        badge.textContent = 'API Key Set';
+        badge.className = 'api-status ok';
+      } else {
+        badge.textContent = 'No API Key';
+        badge.className = 'api-status bad';
+      }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // VAULT
+    // ─────────────────────────────────────────────────────────────
+    function renderVault() {
+      const vault = loadVault();
+      const keys = Object.keys(vault);
+      const list = document.getElementById('resume-list');
+
+      if (!keys.length) {
+        list.innerHTML = `<div class="empty">
+      <div class="empty-icon">📋</div>
+      <div class="empty-text">No resumes yet — upload a .tex file or create one</div>
+      <button class="btn btn-primary" id="empty-new-btn">+ Create Resume</button>
+    </div>`;
+        document.getElementById('empty-new-btn').addEventListener('click', openNewModal);
+        return;
+      }
+
+      list.innerHTML = keys.map(name => {
+        const r = vault[name];
+        const lines = r.content.split('\n').filter(l => l.trim()).length;
+        const date = r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '';
+        return `<div class="resume-card" data-name="${escH(name)}">
+      <div class="rc-info">
+        <div class="rc-name">${escH(name)}</div>
+        <div class="rc-meta">${lines} lines &bull; ${date}</div>
+      </div>
+      <div class="rc-actions">
+        <button class="icon-btn" data-action="edit" title="Edit in Editor">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="icon-btn" data-action="rename" title="Rename">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+        </button>
+        <button class="icon-btn" data-action="delete" title="Delete" style="color:var(--red)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+    </div>`;
+      }).join('');
+    }
+
+    document.getElementById('resume-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      const card = e.target.closest('[data-name]');
+      if (!btn || !card) return;
+      const name = card.dataset.name;
+      if (btn.dataset.action === 'edit') { state.editorResume = name; switchTab('editor'); }
+      if (btn.dataset.action === 'rename') openRenameModal(name);
+      if (btn.dataset.action === 'delete') doDelete(name);
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // SETTINGS MODAL
+    // ─────────────────────────────────────────────────────────────
+    function openSettingsModal() {
+      document.getElementById('settings-key-input').value = getApiKey();
+      document.getElementById('modal-settings').style.display = 'flex';
+      setTimeout(() => document.getElementById('settings-key-input').focus(), 80);
+    }
+    document.getElementById('settings-btn').addEventListener('click', openSettingsModal);
+    document.getElementById('settings-cancel').addEventListener('click', () => closeModal('modal-settings'));
+    document.getElementById('modal-settings').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('modal-settings'); });
+    document.getElementById('settings-save').addEventListener('click', () => {
+      const key = document.getElementById('settings-key-input').value.trim();
+      if (!key) { toast('Enter your OpenAI API key'); return; }
+      setApiKey(key);
+      closeModal('modal-settings');
+      toast('API key saved');
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // NEW RESUME MODAL
+    // ─────────────────────────────────────────────────────────────
+    function openNewModal() {
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-content').value = '';
+      document.getElementById('modal-new').style.display = 'flex';
+      setTimeout(() => document.getElementById('new-name').focus(), 80);
+    }
+    document.getElementById('vault-new-btn').addEventListener('click', openNewModal);
+    document.getElementById('new-cancel').addEventListener('click', () => closeModal('modal-new'));
+    document.getElementById('modal-new').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('modal-new'); });
+    document.getElementById('new-save').addEventListener('click', () => {
+      const name = document.getElementById('new-name').value.trim();
+      const content = document.getElementById('new-content').value.trim();
+      if (!name) { toast('Enter a resume name'); return; }
+      if (!content) { toast('Add some content'); return; }
+      const vault = loadVault();
+      if (vault[name] && !confirm(`Replace existing resume "${name}"?`)) return;
+      vault[name] = { name, content, type: 'text', createdAt: new Date().toISOString() };
+      saveVault(vault);
+      closeModal('modal-new');
+      renderVault();
+      toast(`"${name}" saved`);
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // UPLOAD MODAL
+    // ─────────────────────────────────────────────────────────────
+    let _uploadContent = null;
+    function openUploadModal() {
+      _uploadContent = null;
+      document.getElementById('upload-name').value = '';
+      document.getElementById('file-input').value = '';
+      document.getElementById('upload-drop').innerHTML = `
+    <div class="upload-zone-icon">📄</div>
+    <div class="upload-zone-text">Click or drag &amp; drop</div>
+    <div class="upload-zone-sub">.tex or .txt files</div>`;
+      document.getElementById('modal-upload').style.display = 'flex';
+    }
+    document.getElementById('vault-upload-btn').addEventListener('click', openUploadModal);
+    document.getElementById('upload-cancel').addEventListener('click', () => closeModal('modal-upload'));
+    document.getElementById('modal-upload').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('modal-upload'); });
+    document.getElementById('upload-drop').addEventListener('click', () => document.getElementById('file-input').click());
+    document.getElementById('upload-drop').addEventListener('dragover', e => { e.preventDefault(); document.getElementById('upload-drop').classList.add('drag-over'); });
+    document.getElementById('upload-drop').addEventListener('dragleave', () => document.getElementById('upload-drop').classList.remove('drag-over'));
+    document.getElementById('upload-drop').addEventListener('drop', e => {
+      e.preventDefault();
+      document.getElementById('upload-drop').classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) readUploadedFile(file);
+    });
+    document.getElementById('file-input').addEventListener('change', e => { if (e.target.files[0]) readUploadedFile(e.target.files[0]); });
+    function readUploadedFile(file) {
+      new FileReader().onload = ev => {
+        _uploadContent = ev.target.result;
+        document.getElementById('upload-name').value = file.name.replace(/\.(tex|txt)$/i, '');
+        document.getElementById('upload-drop').innerHTML = `
+      <div class="upload-zone-icon">✅</div>
+      <div class="upload-zone-text">${escH(file.name)}</div>
+      <div class="upload-zone-sub">${(file.size / 1024).toFixed(1)} KB</div>`;
+      };
+      const fr = new FileReader(); fr.onload = ev => {
+        _uploadContent = ev.target.result;
+        document.getElementById('upload-name').value = file.name.replace(/\.(tex|txt)$/i, '');
+        document.getElementById('upload-drop').innerHTML = `
+      <div class="upload-zone-icon">✅</div>
+      <div class="upload-zone-text">${escH(file.name)}</div>
+      <div class="upload-zone-sub">${(file.size / 1024).toFixed(1)} KB</div>`;
+      }; fr.readAsText(file);
+    }
+    document.getElementById('upload-save').addEventListener('click', () => {
+      const name = document.getElementById('upload-name').value.trim();
+      if (!name) { toast('Enter a resume name'); return; }
+      if (!_uploadContent) { toast('Upload a file first'); return; }
+      const vault = loadVault();
+      if (vault[name] && !confirm(`Replace existing resume "${name}"?`)) return;
+      const isLatex = /\\documentclass|\\begin\{/.test(_uploadContent);
+      vault[name] = { name, content: _uploadContent, type: isLatex ? 'tex' : 'text', createdAt: new Date().toISOString() };
+      saveVault(vault);
+      closeModal('modal-upload');
+      renderVault();
+      toast(`"${name}" uploaded`);
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // RENAME MODAL
+    // ─────────────────────────────────────────────────────────────
+    let _renamingName = '';
+    function openRenameModal(name) {
+      _renamingName = name;
+      document.getElementById('rename-input').value = name;
+      document.getElementById('modal-rename').style.display = 'flex';
+      setTimeout(() => document.getElementById('rename-input').focus(), 80);
+    }
+    document.getElementById('rename-cancel').addEventListener('click', () => closeModal('modal-rename'));
+    document.getElementById('modal-rename').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('modal-rename'); });
+    document.getElementById('rename-save').addEventListener('click', () => {
+      const newName = document.getElementById('rename-input').value.trim();
+      if (!newName || newName === _renamingName) { closeModal('modal-rename'); return; }
+      const vault = loadVault();
+      if (vault[newName] && !confirm(`Replace existing resume "${newName}"?`)) return;
+      const entry = { ...vault[_renamingName], name: newName };
+      delete vault[_renamingName];
+      vault[newName] = entry;
+      saveVault(vault);
+      if (state.editorResume === _renamingName) state.editorResume = newName;
+      if (state.matchResults) {
+        const mr = state.matchResults.find(r => r.name === _renamingName);
+        if (mr) mr.name = newName;
+      }
+      closeModal('modal-rename');
+      renderVault();
+      toast(`Renamed to "${newName}"`);
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // DELETE
+    // ─────────────────────────────────────────────────────────────
+    function doDelete(name) {
+      if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+      const vault = loadVault();
+      delete vault[name];
+      saveVault(vault);
+      if (state.editorResume === name) state.editorResume = null;
+      if (state.matchResults) state.matchResults = state.matchResults.filter(r => r.name !== name);
+      renderVault();
+      toast(`"${name}" deleted`);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // MATCH TAB
+    // ─────────────────────────────────────────────────────────────
+    document.getElementById('analyze-btn').addEventListener('click', runMatch);
+
+    async function runMatch() {
+      const jdText = document.getElementById('jd-input').value.trim();
+      if (!jdText) { toast('Paste a job description first'); return; }
+
+      const vault = loadVault();
+      const keys = Object.keys(vault);
+      if (!keys.length) { toast('Add resumes to your vault first'); return; }
+
+      if (!getApiKey()) { openSettingsModal(); return; }
+
+      const btn = document.getElementById('analyze-btn');
+      btn.disabled = true;
+      const container = document.getElementById('match-results');
+      container.innerHTML = `<div class="loading-box">
+    <div class="spinner"></div>
+    <div>Analyzing ${keys.length} resume${keys.length > 1 ? 's' : ''} with GPT-4o-mini…</div>
+  </div>`;
+
+      try {
+        const resumes = keys.map(k => ({ name: k, content: vault[k].content }));
+        const results = await callOpenAI(buildPrompt(jdText, resumes));
+
+        if (!Array.isArray(results)) throw new Error('Unexpected response format from OpenAI.');
+
+        results.forEach(r => {
+          if (typeof r.score !== 'number') r.score = 0;
+          r.score = Math.max(0, Math.min(100, Math.round(r.score)));
+          if (!Array.isArray(r.matched)) r.matched = [];
+          if (!Array.isArray(r.close)) r.close = [];
+          if (!Array.isArray(r.missing)) r.missing = [];
+        });
+
+        results.sort((a, b) => b.score - a.score);
+        state.matchResults = results;
+        renderMatchResults(results);
+      } catch (err) {
+        container.innerHTML = `<div class="error-box">
+      <strong>Error:</strong> ${escH(err.message)}
+    </div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMatchResults(results) {
+      const container = document.getElementById('match-results');
+      if (!results.length) { container.innerHTML = ''; return; }
+
+      const allLow = results.every(r => r.score < 50);
+      let html = `<div class="match-results-header">
+    <div class="match-results-title">Results</div>
+    <div style="font-size:12px;color:var(--text-dim)">${results.length} resume${results.length > 1 ? 's' : ''} analyzed</div>
+  </div>`;
+
+      if (allLow) {
+        html += `<div class="warn-banner"><span>⚠️</span>
+      <span>No resume scores above 50%. Consider tailoring before applying.</span>
+    </div>`;
+      }
+
+      results.forEach((r, i) => {
+        const cls = r.score >= 70 ? 'hi' : r.score >= 50 ? 'md' : 'lo';
+        const isBest = i === 0 && !allLow;
+        html += `<div class="match-card ${isBest ? 'best-card' : r.score < 50 ? 'warn-card' : ''}">
+      ${isBest ? '<div class="best-pill">★ Best Match</div>' : ''}
+      <div class="match-card-top">
+        <div class="match-card-name">${escH(r.name)}</div>
+        <div class="score-num ${cls}">${r.score}%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill ${cls}" style="width:${r.score}%"></div></div>
+      <div class="match-stats">
+        <span><span class="stat-dot g"></span>${r.matched.length} matched</span>
+        <span><span class="stat-dot y"></span>${r.close.length} close</span>
+        <span><span class="stat-dot r"></span>${r.missing.length} missing</span>
+      </div>
+      <button class="btn btn-ghost open-diff-btn" data-action="open-diff" data-name="${escH(r.name)}">
+        Open in Editor with Diff →
+      </button>
+    </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    document.getElementById('match-results').addEventListener('click', e => {
+      const btn = e.target.closest('[data-action="open-diff"]');
+      if (!btn) return;
+      state.editorResume = btn.dataset.name;
+      switchTab('editor');
+    });
+
+    // ─────────────────────────────────────────────────────────────
+    // EDITOR TAB
+    // ─────────────────────────────────────────────────────────────
+    let monacoReady = false;
+    let monacoEditor = null;
+    let _pendingInit = null;
+
+    require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.0/min/vs' } });
+    require(['vs/editor/editor.main'], () => {
+      monacoReady = true;
+      if (_pendingInit) { _pendingInit(); _pendingInit = null; }
+    });
+
+    function refreshEditorSelect() {
+      const vault = loadVault();
+      const sel = document.getElementById('editor-select');
+      const target = state.editorResume || sel.value || '';
+
+      sel.innerHTML = '<option value="">— Select a resume —</option>' +
+        Object.keys(vault).map(n =>
+          `<option value="${escH(n)}" ${n === target ? 'selected' : ''}>${escH(n)}</option>`
+        ).join('');
+
+      if (target && vault[target]) { sel.value = target; state.editorResume = target; }
+      renderEditorArea();
+    }
+
+    document.getElementById('editor-select').addEventListener('change', function () {
+      state.editorResume = this.value || null;
+      renderEditorArea();
+    });
+
+    function renderEditorArea() {
+      const area = document.getElementById('editor-area');
+      if (!state.editorResume) {
+        if (monacoEditor) { monacoEditor.dispose(); monacoEditor = null; }
+        area.innerHTML = '<div class="editor-placeholder">Select a resume above to start editing</div>';
+        return;
+      }
+      const vault = loadVault();
+      const resume = vault[state.editorResume];
+      if (!resume) { area.innerHTML = '<div class="editor-placeholder">Resume not found</div>'; return; }
+
+      const diffData = state.matchResults ? state.matchResults.find(r => r.name === state.editorResume) : null;
+
+      area.innerHTML = `
+    <div class="editor-toolbar">
+      <button class="btn btn-primary btn-sm" id="ed-save">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+      <button class="btn btn-ghost btn-sm" id="ed-fork">Save as Variant</button>
+      <button class="btn btn-ghost btn-sm" id="ed-dl">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download .tex
+      </button>
+    </div>
+    <div class="editor-wrap" id="monaco-wrap"></div>
+    ${diffData
+          ? buildDiffPanel(diffData)
+          : '<div class="diff-hint" style="margin-top:8px">Run a Match scan to see keyword diff here.</div>'}
+  `;
+
+      document.getElementById('ed-save').addEventListener('click', saveEditorContent);
+      document.getElementById('ed-fork').addEventListener('click', forkResume);
+      document.getElementById('ed-dl').addEventListener('click', downloadResume);
+
+      mountMonaco(resume.content);
+    }
+
+    function mountMonaco(content) {
+      const doMount = () => {
+        const wrap = document.getElementById('monaco-wrap');
+        if (!wrap) return;
+        if (monacoEditor) { monacoEditor.dispose(); monacoEditor = null; }
+        monacoEditor = monaco.editor.create(wrap, {
+          value: content,
+          language: 'plaintext',
+          theme: 'vs-dark',
+          fontSize: 13,
+          lineNumbers: 'on',
+          wordWrap: 'on',
+          minimap: { enabled: false },
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
+          padding: { top: 10, bottom: 10 },
+        });
+      };
+      monacoReady ? doMount() : (_pendingInit = doMount);
+    }
+
+    function saveEditorContent() {
+      if (!monacoEditor) { toast('Editor not ready'); return; }
+      const vault = loadVault();
+      if (!state.editorResume || !vault[state.editorResume]) { toast('No resume selected'); return; }
+      vault[state.editorResume].content = monacoEditor.getValue();
+      saveVault(vault);
+      toast('Saved!');
+    }
+
+    function forkResume() {
+      if (!monacoEditor) { toast('Editor not ready'); return; }
+      const base = state.editorResume || 'Resume';
+      const name = prompt(`Name for new variant (base: "${base}"):`);
+      if (!name || !name.trim()) return;
+      const newName = name.trim();
+      const vault = loadVault();
+      if (vault[newName] && !confirm(`Replace existing resume "${newName}"?`)) return;
+      vault[newName] = {
+        name: newName,
+        content: monacoEditor.getValue(),
+        type: vault[state.editorResume]?.type || 'text',
+        createdAt: new Date().toISOString(),
+      };
+      saveVault(vault);
+      state.editorResume = newName;
+      refreshEditorSelect();
+      toast(`"${newName}" saved`);
+    }
+
+    function downloadResume() {
+      if (!monacoEditor) { toast('Editor not ready'); return; }
+      const slug = (state.editorResume || 'resume').replace(/[^a-z0-9_\-]/gi, '_');
+      const blob = new Blob([monacoEditor.getValue()], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement('a'), { href: url, download: slug + '.tex' });
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast('Downloading…');
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DIFF PANEL
+    // ─────────────────────────────────────────────────────────────
+    function buildDiffPanel(d) {
+      const cls = d.score >= 70 ? 'hi' : d.score >= 50 ? 'md' : 'lo';
+
+      const matchedHtml = d.matched.slice(0, 40).map(k =>
+        `<span class="chip g">${escH(k)}</span>`).join('');
+
+      const closeHtml = d.close.slice(0, 20).map(c => `
+    <div class="close-item">
+      <div class="close-item-terms">
+        <span class="close-jd">${escH(c.jd_term || '')}</span>
+        <span class="close-arr">→</span>
+        <span class="close-res">${escH(c.resume_term || '')}</span>
+      </div>
+      <div class="close-sugg"><span class="close-sugg-label">💡 </span>${escH(c.suggestion || '')}</div>
+    </div>`).join('');
+
+      const missingHtml = d.missing.slice(0, 30).map(k =>
+        `<span class="chip r">${escH(k)}</span>`).join('');
+
+      return `<div class="diff-panel">
+    <div class="diff-panel-title">
+      Keyword Diff
+      <span class="score-num ${cls}" style="font-size:15px">${d.score}%</span>
+      <span style="font-size:12px;color:var(--text-dim);font-weight:400">GPT-4o-mini analysis</span>
+    </div>
+    ${d.matched.length ? `<div class="diff-bucket">
+      <div class="diff-label g">✓ Matched (${d.matched.length})</div>
+      <div class="chips">${matchedHtml}</div>
+    </div>` : ''}
+    ${d.close.length ? `<div class="diff-bucket">
+      <div class="diff-label y">~ Close / Needs Rewording (${d.close.length})</div>
+      ${closeHtml}
+    </div>` : ''}
+    ${d.missing.length ? `<div class="diff-bucket">
+      <div class="diff-label r">✗ Missing (${d.missing.length})</div>
+      <div class="chips">${missingHtml}</div>
+    </div>` : ''}
+  </div>`;
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // UTILITIES
+    // ─────────────────────────────────────────────────────────────
+    function escH(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    let _toastTimer;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // BOOT
+    // ─────────────────────────────────────────────────────────────
+    seedIfNeeded();
+    updateApiStatusBadge();
+    renderVault();
+    if (!getApiKey()) setTimeout(openSettingsModal, 400);
+  </script>
+</body>
+
+</html>
