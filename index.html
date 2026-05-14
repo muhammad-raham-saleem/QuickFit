@@ -778,6 +778,44 @@
       font-weight: 600;
     }
 
+    .close-example {
+      margin-top: 8px;
+      background: #1a1f2e;
+      border-left: 3px solid var(--accent-light);
+      border-radius: 4px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #c9d1e0;
+      font-family: monospace;
+      position: relative;
+    }
+
+    .close-example-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-light);
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-family: inherit;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    .copy-btn:hover { opacity: 1; }
+
     .diff-hint {
       font-size: 13px;
       color: var(--text-dim);
@@ -1147,7 +1185,8 @@ Each object must follow this exact schema:
     {
       "jd_term": "<term from JD>",
       "resume_term": "<what the resume currently says>",
-      "suggestion": "<specific one-line rewrite suggestion>"
+      "suggestion": "<specific one-line rewrite suggestion>",
+      "example": "<a full reworded bullet point or phrase the user can copy-paste directly into their resume>"
     }
   ],
   "missing": ["<important JD requirement not found in this resume>"]
@@ -1155,7 +1194,7 @@ Each object must follow this exact schema:
 
 Scoring: 90+ near-perfect, 70-89 strong, 50-69 moderate, <50 poor.
 matched: exact or functionally identical terms found in both.
-close: semantically related but differently worded — give a concrete suggestion.
+close: semantically related but differently worded — give a concrete suggestion and a full reworded bullet/phrase the user can copy-paste directly into their resume.
 missing: specific skills, tools, or requirements from the JD absent in this resume.
 Focus on technical keywords, tools, frameworks, methodologies.
 Return ONLY the JSON array, no markdown fences, no explanation.`;
@@ -1660,7 +1699,7 @@ Return ONLY the JSON array, no markdown fences, no explanation.`;
       const matchedHtml = d.matched.slice(0, 40).map(k =>
         `<span class="chip g">${escH(k)}</span>`).join('');
 
-      const closeHtml = d.close.slice(0, 20).map(c => `
+      const closeHtml = d.close.slice(0, 20).map((c, i) => `
     <div class="close-item">
       <div class="close-item-terms">
         <span class="close-jd">${escH(c.jd_term || '')}</span>
@@ -1668,6 +1707,11 @@ Return ONLY the JSON array, no markdown fences, no explanation.`;
         <span class="close-res">${escH(c.resume_term || '')}</span>
       </div>
       <div class="close-sugg"><span class="close-sugg-label">💡 </span>${escH(c.suggestion || '')}</div>
+      ${c.example ? `<div class="close-example" id="ex-${d.name.replace(/\s/g,'_')}-${i}">
+        <div class="close-example-label">Reworded example</div>
+        <button class="copy-btn" onclick="copyExample('ex-${d.name.replace(/\s/g,'_')}-${i}')">Copy</button>
+        ${escH(c.example)}
+      </div>` : ''}
     </div>`).join('');
 
       const missingHtml = d.missing.slice(0, 30).map(k =>
@@ -1703,6 +1747,17 @@ Return ONLY the JSON array, no markdown fences, no explanation.`;
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function copyExample(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.childNodes[el.childNodes.length - 1].textContent.trim();
+      navigator.clipboard.writeText(text).then(() => toast('Copied!')).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta); toast('Copied!');
+      });
+    }
 
     let _toastTimer;
     function toast(msg) {
